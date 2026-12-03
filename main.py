@@ -33,14 +33,15 @@ def get_world_offset(player, screen_width, screen_height):
     return world_offset_x, world_offset_y
 
 
-def draw_map(screen, tmx_data, world_offset):
+def draw_map(screen, tmx_data, world_offset):# adding the each layer of the map into the screen
+    for layer in tmx_data.visible_layers:
     for layer in tmx_data.visible_layers:
         if isinstance(layer, pytmx.TiledTileLayer):
             for x, y, gid in layer:
-                if gid not in scaled_tiles:
+                if gid not in scaled_tiles:#  scaling tiles that have not been scaled  
                     tile = tmx_data.get_tile_image_by_gid(gid)
                     if tile:
-                        scaled_tiles[gid] = pygame.transform.scale(
+                        scaled_tiles[gid] = pygame.transform.scale( # scale the size of the tile base on the set tile size
                             tile, (tile_size, tile_size)
                         )
                 tile = scaled_tiles.get(gid)
