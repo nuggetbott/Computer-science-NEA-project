@@ -55,8 +55,8 @@ def draw_map(screen, tmx_data, world_offset):# adding the each layer of the map 
                     )
 
 
-class Player:
-    def __init__(self, x, y, width, height, player_sprite, scale_factor, screen):
+class Player: # creating the player class and setting the player attributes
+    def __init__(self, x, y, width, height, player_sprite, scale_factor, screen): # initializing the player class and setting the player attributes
         self.image = player_sprite
         self.x = x
         self.y = y
@@ -75,19 +75,19 @@ class Player:
         self.min_angle = -80
         self.max_angle = 80
         self.scale_factor = scale_factor
-        self.image = pygame.transform.scale(
+        self.image = pygame.transform.scale( #scaling the player sprite based on the scale factor
             self.image,
             (int(self.width * self.scale_factor), int(self.height * self.scale_factor)),
         )
         self.screen = screen
 
-    def draw(self):
+    def draw(self): # drawing the player sprite on the screen based on the world offset
         self.screen.blit(
             self.image, (self.x - world_offset[0], self.y - world_offset[1])
         )
         return
 
-    def charge_jump(self):
+    def charge_jump(self): # charging the jump power and angle when the player is on the ground and holding the jump key
         if self.is_ground == True:
             if keys[pygame.K_SPACE]:
                 self.hold_jump = True
@@ -103,7 +103,7 @@ class Player:
                     if self.angle > self.max_angle:
                         self.angle = self.max_angle
 
-    def release_jump(self):
+    def release_jump(self): # releasing the jump power and angle when the player is on the ground and not holding the jump key
         if self.is_ground == True:
             if self.hold_jump == True:
                 self.hold_jump = False
@@ -114,12 +114,12 @@ class Player:
                     self.charge = 0
                     self.angle = 0
 
-    def apply_gravity(self):
+    def apply_gravity(self): #  applying gravity to the player when the player is not on the ground
         if not self.is_ground:
             self.y_velocity += self.gravity
 
 
-    def update(self):
+    def update(self): # updating the player position and checking for collisions with the floor tiles
         self.apply_gravity()
         self.rect.x = self.x
         self.rect.y = self.y
@@ -131,10 +131,10 @@ class Player:
         self.draw()
         return
 
-    def check_boudaries(self):
+    def check_boudaries(self): # checking for collisions with the floor tiles and updating the player position accordingly
         self.is_ground = False
-        next_x = int(self.x + self.x_velocity)
-        x_predict = pygame.Rect(next_x, self.rect.y, self.width, self.height)
+        next_x = int(self.x + self.x_velocity) 
+        x_predict = pygame.Rect(next_x, self.rect.y, self.width, self.height)# predicting the next position of the player based on the current velocity
         for tile in floor_rects:
             if x_predict.colliderect(tile):
                 if self.x_velocity > 0:
@@ -147,7 +147,7 @@ class Player:
             self.x = float(next_x)
 
         next_y = int(self.y + self.y_velocity)
-        y_predict = pygame.Rect(self.x, next_y, self.width, self.height)
+        y_predict = pygame.Rect(self.x, next_y, self.width, self.height) # predicting the next position of the player based on the current velocity
         for tile in floor_rects:
             if y_predict.colliderect(tile):
                 if self.y_velocity > 0:
@@ -159,6 +159,7 @@ class Player:
         else:
             self.y = float(next_y)
 
+        # Check if the player is on the ground
         feet_check = pygame.Rect(
             int(self.x), int(self.y + self.height), self.width, 1
         )

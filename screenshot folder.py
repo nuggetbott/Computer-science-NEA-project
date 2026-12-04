@@ -130,39 +130,26 @@ class Player:
         self.draw()
         return
 
-    def check_boudaries(self):
-        self.is_ground = False
-        next_x = int(self.x + self.x_velocity)
-        x_predict = pygame.Rect(next_x, self.rect.y, self.width, self.height)
-        for tile in floor_rects:
-            if x_predict.colliderect(tile):
-                if self.x_velocity > 0:
-                    self.x = float(tile.left - self.width)
-                elif self.x_velocity < 0:
-                    self.x = float(tile.right)
-                self.x_velocity = 0
-                break
-        else:
-            self.x = float(next_x)
-
-        next_y = int(self.y + self.y_velocity)
-        y_predict = pygame.Rect(self.x, next_y, self.width, self.height)
-        for tile in floor_rects:
-            if y_predict.colliderect(tile):
-                if self.y_velocity > 0:
-                    self.y = float(tile.top - self.height)
-                elif self.y_velocity < 0:
-                    self.y = float(tile.bottom)
-                self.y_velocity = 0
-                break
-        else:
-            self.y = float(next_y)
-
-        feet_check = pygame.Rect(
-            int(self.x), int(self.y + self.height), self.width, 1
-        )
-        if feet_check.collidelist(floor_rects) != -1:
+    def check_boudaries(self): # checking collision with floor
+        if self.rect.collidelist(floor_rects) != -1:
+            self.x = floor_rects[self.rect.collidelist(floor_rects)].x # setting the player x position to the floor tile x position
+            self.y = floor_rects[self.rect.collidelist(floor_rects)].y - self.height # setting the player y postion to the top of the floor tile
+            self.y_velocity = 0
             self.is_ground = True
+
+
+
+floor_layer = tmx_data.get_layer_by_name("floor") # getting the layer named floor
+if not isinstance(floor_layer, pytmx.TiledTileLayer):
+    raise TypeError("The 'floor' layer must be a tile layer")
+floor_rects = [ # creating a list of rects for each tile in the floor layer that has a gid not equal to 0
+    pygame.Rect(x * tile_size, y * tile_size, tile_size, tile_size)
+    for x, y, gid in floor_layer
+    if gid != 0
+]
+
+
+
 player = Player(800, 400, 50, 50, player_sprite, 1, screen)
 world_offset = get_world_offset(player, screen.get_width(), screen.get_height())
 
