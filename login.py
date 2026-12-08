@@ -83,22 +83,25 @@ def login():
 
 #main program
 # Create the GUI
-root = tk.Tk()
-root.title("Login/Register")
-tk.Label(root,text="username").grid(row=0, column=0, padx=10, pady=10)
-tk.Label(root,text="password").grid(row=1, column=0, padx=10, pady=10)
-tk.Label(root,text="confirm password").grid(row=2, column=0, padx=10, pady=10)
-
-entry_username = tk.Entry(root)
-entry_password = tk.Entry(root, show="*")
-entry_confirm_password = tk.Entry(root, show="*")
-
-entry_username.grid(row=0, column=1, padx=10, pady=10)
-entry_password.grid(row=1, column=1, padx=10, pady=10)
-entry_confirm_password.grid(row=2, column=1, padx=10, pady=10)
-
-button = tk.Button(root, text="register", width=25, command=register)
-button.grid(row=3, column=0, columnspan=2, pady=10)
-button = tk.Button(root, text="login", width=25, command=login)
-button.grid(row=4, column=0, columnspan=2, pady=10)
-root.mainloop()
+def main():
+    global entry_username, entry_password, entry_confirm_password
+    root = tk.Tk()
+    root.title("Login/Register")
+    tk.Label(root,text="username").grid(row=0, column=0, padx=10, pady=10)
+    tk.Label(root,text="password").grid(row=1, column=0, padx=10, pady=10)
+    tk.Label(root,text="confirm password").grid(row=2, column=0, padx=10, pady=10)
+    
+    entry_username = tk.Entry(root)
+    entry_password = tk.Entry(root, show="*")
+    entry_confirm_password = tk.Entry(root, show="*")
+    
+    entry_username.grid(row=0, column=1, padx=10, pady=10)
+    entry_password.grid(row=1, column=1, padx=10, pady=10)
+    entry_confirm_password.grid(row=2, column=1, padx=10, pady=10)
+    
+    button = tk.Button(root, text="register", width=25, command=register)
+    button.grid(row=3, column=0, columnspan=2, pady=10)
+    button = tk.Button(root, text="login", width=25, command=login)
+    button.grid(row=4, column=0, columnspan=2, pady=10)
+    root.mainloop()
+main()
