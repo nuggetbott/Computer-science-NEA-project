@@ -75,8 +75,8 @@ def login():
                     messagebox.showinfo("Success", "Login successful.")
                     print("Login result: True")
                     logged = True
-                    root.destroy()
-                    root.quit()
+                    root.destroy() # get rid of the GUI
+                    root.quit()    #exit the main loop
                     return True
     except FileNotFoundError:
         pass
@@ -89,7 +89,7 @@ def login():
 #main program
 # Create the GUI
 def log_reg_main():
-    global entry_username, entry_password, entry_confirm_password,logged,root
+    global entry_username, entry_password, entry_confirm_password,logged,root #allowing other functions to access the functions
     logged= False
     root = tk.Tk()
     root.title("Login/Register")
