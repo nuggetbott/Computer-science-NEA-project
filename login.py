@@ -62,6 +62,7 @@ def register():
 
 #function to login a user
 def login():
+    global logged
     username = entry_username.get()
     password = entry_password.get()
     hashed_password = hash_password(password)
@@ -73,35 +74,40 @@ def login():
                 if stored_username == username and stored_password == hashed_password:
                     messagebox.showinfo("Success", "Login successful.")
                     print("Login result: True")
+                    logged = True
+                    root.destroy()
+                    root.quit()
                     return True
     except FileNotFoundError:
         pass
 
     messagebox.showerror("Error", "Invalid username or password.")
     print("Login result: False")
+    logged = False
     return False
 
 #main program
 # Create the GUI
-def main():
-    global entry_username, entry_password, entry_confirm_password
+def log_reg_main():
+    global entry_username, entry_password, entry_confirm_password,logged,root
+    logged= False
     root = tk.Tk()
     root.title("Login/Register")
     tk.Label(root,text="username").grid(row=0, column=0, padx=10, pady=10)
     tk.Label(root,text="password").grid(row=1, column=0, padx=10, pady=10)
     tk.Label(root,text="confirm password").grid(row=2, column=0, padx=10, pady=10)
-    
+
     entry_username = tk.Entry(root)
     entry_password = tk.Entry(root, show="*")
     entry_confirm_password = tk.Entry(root, show="*")
-    
+
     entry_username.grid(row=0, column=1, padx=10, pady=10)
     entry_password.grid(row=1, column=1, padx=10, pady=10)
     entry_confirm_password.grid(row=2, column=1, padx=10, pady=10)
-    
+
     button = tk.Button(root, text="register", width=25, command=register)
     button.grid(row=3, column=0, columnspan=2, pady=10)
     button = tk.Button(root, text="login", width=25, command=login)
     button.grid(row=4, column=0, columnspan=2, pady=10)
     root.mainloop()
-main()
+    return logged
