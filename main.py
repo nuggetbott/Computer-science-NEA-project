@@ -2,7 +2,7 @@
 import pygame
 import pytmx
 from pytmx.util_pygame import load_pygame
-from login.py import log_reg_main
+from login import log_reg_main
 if log_reg_main:
     pygame.init()
     tile_size = 80
@@ -36,24 +36,24 @@ if log_reg_main:
     
     def draw_map(screen, tmx_data, world_offset):# adding the each layer of the map into the screen
         for layer in tmx_data.visible_layers:
-        for layer in tmx_data.visible_layers:
-            if isinstance(layer, pytmx.TiledTileLayer):
-                for x, y, gid in layer:
-                    if gid not in scaled_tiles:#  scaling tiles that have not been scaled  
-                        tile = tmx_data.get_tile_image_by_gid(gid)
+            for layer in tmx_data.visible_layers:
+                if isinstance(layer, pytmx.TiledTileLayer):
+                    for x, y, gid in layer:
+                        if gid not in scaled_tiles:#  scaling tiles that have not been scaled  
+                            tile = tmx_data.get_tile_image_by_gid(gid)
+                            if tile:
+                                scaled_tiles[gid] = pygame.transform.scale( # scale the size of the tile base on the set tile size
+                                    tile, (tile_size, tile_size)
+                                )
+                        tile = scaled_tiles.get(gid)
                         if tile:
-                            scaled_tiles[gid] = pygame.transform.scale( # scale the size of the tile base on the set tile size
-                                tile, (tile_size, tile_size)
+                            screen.blit(
+                                tile,
+                                (
+                                    round(x * tile_size - world_offset[0]),
+                                    round(y * tile_size - world_offset[1]),
+                                ),
                             )
-                    tile = scaled_tiles.get(gid)
-                    if tile:
-                        screen.blit(
-                            tile,
-                            (
-                                round(x * tile_size - world_offset[0]),
-                                round(y * tile_size - world_offset[1]),
-                            ),
-                        )
     
     
     class Player: # creating the player class and setting the player attributes
