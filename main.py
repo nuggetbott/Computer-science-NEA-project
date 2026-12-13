@@ -1,6 +1,7 @@
 # import face_recongition
 import pygame
 import pytmx
+import math
 from pytmx.util_pygame import load_pygame
 
 pygame.init()
@@ -86,6 +87,42 @@ class Player:
         )
         return
 
+    def draw_spring(self):
+        R = 0.6
+        T = 0.25
+        k = 0
+        N = 7
+
+        charge_ratio = self.charge / self.max_charge
+        scale_x = 20
+        scale_y = -(4 + (16 * (1 - charge_ratio)))
+
+        # Anchor at the player's feet (bottom-center) on screen
+        anchor_x = (self.x + self.width / 2) - world_offset[0]
+        anchor_y = (self.y + self.height) - world_offset[1]
+
+        rad = math.radians(self.angle)
+        cos_a = math.cos(rad)
+        sin_a = math.sin(rad)
+
+        points = []
+        step = 200
+        for i in range(step + 1):
+            t = i / step
+            x = (R + 0.06 * k) * math.sin(2 * math.pi * N * t)
+            y = (10 - k) * t + T * math.sin(math.pi * t) * math.cos(2 * math.pi * N * t)
+
+            scaled_x = x * scale_x
+            scaled_y = y * scale_y
+
+            rot_x = scaled_x * cos_a - scaled_y * sin_a
+            rot_y = scaled_x * sin_a + scaled_y * cos_a
+
+            points.append((anchor_x + rot_x, anchor_y + rot_y))
+        print(charge_ratio)
+
+        pygame.draw.lines(self.screen, "black", False, points, 3)
+    
     def charge_jump(self):
         if self.is_ground == True:
             if keys[pygame.K_SPACE]:
@@ -123,7 +160,7 @@ class Player:
         self.apply_gravity()
         self.charge_jump()
         self.release_jump()
-        self.draw()
+        self.draw_spring()
         self.check_boudaries()
         self.rect.x = self.x
         self.rect.y = self.y
@@ -146,8 +183,6 @@ floor_rects = [
     for x, y, gid in floor_layer
     if gid != 0
 ]
-
-print(floor_rects)
 
 while run:
     for event in pygame.event.get():
