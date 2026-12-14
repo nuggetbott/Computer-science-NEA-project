@@ -105,7 +105,7 @@ class Player:
         cos_a = math.cos(rad)
         sin_a = math.sin(rad)
 
-        points = []
+        self.points = []
         step = 200
         for i in range(step + 1):
             t = i / step
@@ -118,7 +118,7 @@ class Player:
             rot_x = scaled_x * cos_a - scaled_y * sin_a
             rot_y = scaled_x * sin_a + scaled_y * cos_a
 
-            points.append((anchor_x + rot_x, anchor_y + rot_y))
+            self.points.append((anchor_x + rot_x, anchor_y + rot_y))
         print(charge_ratio)
 
         pygame.draw.lines(self.screen, "black", False, points, 3)
@@ -155,6 +155,8 @@ class Player:
             self.y_velocity += self.gravity
             self.y += self.y_velocity
             self.x += self.x_velocity
+            for i in self.points:
+                i[1] += self.y_velocity
 
     def update(self):
         self.apply_gravity()
