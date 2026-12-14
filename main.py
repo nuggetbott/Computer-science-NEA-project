@@ -3,7 +3,6 @@ import pygame
 import pytmx
 import math
 from pytmx.util_pygame import load_pygame
-from face_recongition import face_main
 pygame.init()
 tile_size = 80
 Columns = 17
