@@ -3,7 +3,6 @@ import pygame
 import pytmx
 import math
 from pytmx.util_pygame import load_pygame
-
 pygame.init()
 tile_size = 80
 Columns = 17
@@ -19,44 +18,45 @@ ti = tmx_data.get_tile_image_by_gid
 keys = pygame.key.get_pressed()
 
 
-def get_world_offset(player, screen_width, screen_height):
+def get_world_offset(player, screen_width, screen_height): # Finds the distance offset of the player
     map_width = tmx_data.width * tile_size
     map_height = tmx_data.height * tile_size
 
     world_offset_x = player.x + player.width / 2 - screen_width / 2
-    world_offset_y = player.y + player.height / 2 - screen_height / 2
+    world_offset_y = player.y + player.height / 2 - screen_height / 2 - 160
 
     if map_width > screen_width:
-        world_offset_x = max(0, min(world_offset_x, map_width - screen_width))
+        world_offset_x = max(0, min(world_offset_x, map_width - screen_width)) # setting a max and min value for x
     if map_height > screen_height:
-        world_offset_y = max(0, min(world_offset_y, map_height - screen_height))
+        world_offset_y = max(0, min(world_offset_y, map_height - screen_height)) # setting a max and min value for y
 
     return world_offset_x, world_offset_y
 
 
-def draw_map(screen, tmx_data, world_offset):
+def draw_map(screen, tmx_data, world_offset):# adding the each layer of the map into the screen
     for layer in tmx_data.visible_layers:
-        if isinstance(layer, pytmx.TiledTileLayer):
-            for x, y, gid in layer:
-                if gid not in scaled_tiles:
-                    tile = tmx_data.get_tile_image_by_gid(gid)
+        for layer in tmx_data.visible_layers:
+            if isinstance(layer, pytmx.TiledTileLayer):
+                for x, y, gid in layer:
+                    if gid not in scaled_tiles:#  scaling tiles that have not been scaled  
+                        tile = tmx_data.get_tile_image_by_gid(gid)
+                        if tile:
+                            scaled_tiles[gid] = pygame.transform.scale( # scale the size of the tile base on the set tile size
+                                tile, (tile_size, tile_size)
+                            )
+                    tile = scaled_tiles.get(gid)
                     if tile:
-                        scaled_tiles[gid] = pygame.transform.scale(
-                            tile, (tile_size, tile_size)
+                        screen.blit(
+                            tile,
+                            (
+                                round(x * tile_size - world_offset[0]),
+                                round(y * tile_size - world_offset[1]),
+                            ),
                         )
-                tile = scaled_tiles.get(gid)
-                if tile:
-                    screen.blit(
-                        tile,
-                        (
-                            round(x * tile_size - world_offset[0]),
-                            round(y * tile_size - world_offset[1]),
-                        ),
-                    )
 
 
-class Player:
-    def __init__(self, x, y, width, height, player_sprite, scale_factor, screen):
+class Player: # creating the player class and setting the player attributes
+    def __init__(self, x, y, width, height, player_sprite, scale_factor, screen): # initializing the player class and setting the player attributes
         self.image = player_sprite
         self.x = x
         self.y = y
@@ -65,7 +65,7 @@ class Player:
         self.width = width
         self.height = height
         self.rect = pygame.Rect(x, y, width, height)
-        self.is_ground = True
+        self.is_ground = False
         self.jump_velocity = 0
         self.hold_jump = False
         self.gravity = 1
@@ -75,27 +75,21 @@ class Player:
         self.min_angle = -80
         self.max_angle = 80
         self.scale_factor = scale_factor
-        self.image = pygame.transform.scale(
+        self.image = pygame.transform.scale( #scaling the player sprite based on the scale factor
             self.image,
             (int(self.width * self.scale_factor), int(self.height * self.scale_factor)),
         )
         self.screen = screen
 
-    def draw(self):
-        self.screen.blit(
-            self.image, (self.x - world_offset[0], self.y - world_offset[1])
-        )
-        return
-
-    def draw_spring(self):
+    def draw_spring(self): #draws the base of the character
         R = 0.6
         T = 0.25
-        k = 0
+        k = 5
         N = 7
 
         charge_ratio = self.charge / self.max_charge
-        scale_x = 20
-        scale_y = -(4 + (16 * (1 - charge_ratio)))
+        scale_x = 10
+        scale_y =-(4 + (16 * (1 - charge_ratio)))
 
         # Anchor at the player's feet (bottom-center) on screen
         anchor_x = (self.x + self.width / 2) - world_offset[0]
@@ -121,13 +115,13 @@ class Player:
             self.points.append((anchor_x + rot_x, anchor_y + rot_y))
         print(charge_ratio)
 
-        pygame.draw.lines(self.screen, "black", False, points, 3)
-    
-    def charge_jump(self):
+        pygame.draw.lines(self.screen, "black", False, self.points, 3)
+
+    def charge_jump(self): # charging the jump power and angle when the player is on the ground and holding the jump key
         if self.is_ground == True:
             if keys[pygame.K_SPACE]:
                 self.hold_jump = True
-                self.charge += 0.2
+                self.charge += 1
                 if self.charge > self.max_charge:
                     self.charge = self.max_charge
                 if keys[pygame.K_a]:
@@ -138,42 +132,68 @@ class Player:
                     self.angle += 1
                     if self.angle > self.max_angle:
                         self.angle = self.max_angle
-
-    def release_jump(self):
+                        
+    def release_jump(self): # releasing the jump power and angle when the player is on the ground and not holding the jump key
         if self.is_ground == True:
             if self.hold_jump == True:
-                self.hold_jump = False
                 if not keys[pygame.K_SPACE]:
+                    self.hold_jump = False
                     self.y_velocity = -self.charge * 0.5
                     self.x_velocity = self.charge * 0.5 * (self.angle / 90)
                     self.is_ground = False
                     self.charge = 0
-                    self.angle = 0
-
-    def apply_gravity(self):
+                    print("reset")
+    def apply_gravity(self): #  applying gravity to the player when the player is not on the ground
         if not self.is_ground:
             self.y_velocity += self.gravity
-            self.y += self.y_velocity
-            self.x += self.x_velocity
-            for i in self.points:
-                i[1] += self.y_velocity
 
-    def update(self):
-        self.apply_gravity()
-        self.charge_jump()
-        self.release_jump()
+
+    def update(self): # updating the player position and checking for collisions with the floor tiles
         self.draw_spring()
+        self.apply_gravity()
+        self.rect.x = self.x
+        self.rect.y = self.y
         self.check_boudaries()
         self.rect.x = self.x
         self.rect.y = self.y
+        self.charge_jump()
+        self.release_jump()
         return
 
-    def check_boudaries(self):
-        if self.rect.collidelist(floor_rects) != -1:
-            print(floor_rects[self.rect.collidelist(floor_rects)])
+    def check_boudaries(self): # checking for collisions with the floor tiles and updating the player position accordingly
+        self.is_ground = False
+        next_x = int(self.x + self.x_velocity) 
+        x_predict = pygame.Rect(next_x, self.rect.y, self.width, self.height)# predicting the next position of the player based on the current velocity
+        for tile in floor_rects:
+            if x_predict.colliderect(tile):
+                if self.x_velocity > 0:
+                    self.x = float(tile.left - self.width)
+                elif self.x_velocity < 0:
+                    self.x = float(tile.right)
+                self.x_velocity = 0
+                break
+        else:
+            self.x = float(next_x)
 
+        next_y = int(self.y + self.y_velocity)
+        y_predict = pygame.Rect(self.x, next_y, self.width, self.height) # predicting the next position of the player based on the current velocity
+        for tile in floor_rects:
+            if y_predict.colliderect(tile):
+                if self.y_velocity > 0:
+                    self.y = float(tile.top - self.height)
+                elif self.y_velocity < 0:
+                    self.y = float(tile.bottom)
+                self.y_velocity = 0
+                break
+        else:
+            self.y = float(next_y)
 
-
+        # Check if the player is on the ground
+        feet_check = pygame.Rect(
+            int(self.x), int(self.y + self.height), self.width, 1
+        )
+        if feet_check.collidelist(floor_rects) != -1:
+            self.is_ground = True
 player = Player(800, 400, 50, 50, player_sprite, 1, screen)
 world_offset = get_world_offset(player, screen.get_width(), screen.get_height())
 
@@ -186,24 +206,16 @@ floor_rects = [
     if gid != 0
 ]
 
+move_speed = 5
+jump_power = 5
 while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
     keys = pygame.key.get_pressed()
-    if keys[pygame.K_RIGHT]:
-        player.x += 10
-    if keys[pygame.K_LEFT]:
-        player.x -= 10
-    if keys[pygame.K_UP]:
-        player.y -= 10
-    if keys[pygame.K_DOWN]:
-        player.y += 10
-
     world_offset = get_world_offset(player, screen.get_width(), screen.get_height())
     screen.fill((0, 0, 0))
     draw_map(screen, tmx_data, world_offset)
-    player.check_boudaries()
     player.update()
     pygame.display.update()
     clock.tick(60)
