@@ -3,6 +3,7 @@ import pygame
 import pytmx
 import math
 from pytmx.util_pygame import load_pygame
+from face_recongition import face_main
 pygame.init()
 tile_size = 80
 Columns = 17
@@ -82,10 +83,10 @@ class Player: # creating the player class and setting the player attributes
         self.screen = screen
 
     def draw_spring(self): #draws the base of the character
-        R = 0.6
-        T = 0.25
-        k = 5
-        N = 7
+        R = 0.6 # radius
+        T = 0.25 #3D rotation
+        k = 5 #spring constatn
+        N = 7 #number of turns
 
         charge_ratio = self.charge / self.max_charge
         scale_x = 10
@@ -99,23 +100,23 @@ class Player: # creating the player class and setting the player attributes
         cos_a = math.cos(rad)
         sin_a = math.sin(rad)
 
-        self.points = []
+        self.points = [] #
         step = 200
         for i in range(step + 1):
             t = i / step
-            x = (R + 0.06 * k) * math.sin(2 * math.pi * N * t)
-            y = (10 - k) * t + T * math.sin(math.pi * t) * math.cos(2 * math.pi * N * t)
+            x = (R + 0.06 * k) * math.sin(2 * math.pi * N * t) # calculates the x coord
+            y = (10 - k) * t + T * math.sin(math.pi * t) * math.cos(2 * math.pi * N * t) # calculates the y coord
 
             scaled_x = x * scale_x
             scaled_y = y * scale_y
 
-            rot_x = scaled_x * cos_a - scaled_y * sin_a
-            rot_y = scaled_x * sin_a + scaled_y * cos_a
+            rot_x = scaled_x * cos_a - scaled_y * sin_a #find the x value after change in angle
+            rot_y = scaled_x * sin_a + scaled_y * cos_a#find the y value after change in angle
 
             self.points.append((anchor_x + rot_x, anchor_y + rot_y))
         print(charge_ratio)
 
-        pygame.draw.lines(self.screen, "black", False, self.points, 3)
+        pygame.draw.lines(self.screen, "black", False, self.points, 3) #draw the spring using tuple of coordinates in points
 
     def charge_jump(self): # charging the jump power and angle when the player is on the ground and holding the jump key
         if self.is_ground == True:
@@ -194,6 +195,7 @@ class Player: # creating the player class and setting the player attributes
         )
         if feet_check.collidelist(floor_rects) != -1:
             self.is_ground = True
+            self.x_velocity = 0
 player = Player(800, 400, 50, 50, player_sprite, 1, screen)
 world_offset = get_world_offset(player, screen.get_width(), screen.get_height())
 
