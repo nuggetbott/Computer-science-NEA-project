@@ -1,4 +1,4 @@
-# import face_recongition
+import face_recongition
 import pygame
 import pytmx
 import math
