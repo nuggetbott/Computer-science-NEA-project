@@ -4,20 +4,6 @@ import pytmx
 import math
 import multiprocessing 
 from pytmx.util_pygame import load_pygame
-pygame.init()
-tile_size = 80
-Columns = 17
-Rows = 9
-scaled_tiles = {}
-screen = pygame.display.set_mode((Columns * tile_size, Rows * tile_size))
-clock = pygame.time.Clock()
-run = True
-tmx_data = load_pygame("maps/testmap.tmx")
-player_sprite = pygame.image.load("pixel_art/player.png")
-ti = tmx_data.get_tile_image_by_gid
-
-keys = pygame.key.get_pressed()
-
 
 def get_world_offset(player, screen_width, screen_height): # Finds the distance offset of the player
     map_width = tmx_data.width * tile_size
@@ -211,6 +197,20 @@ floor_rects = [
 move_speed = 5
 jump_power = 5
 def main():
+    pygame.init()
+    tile_size = 80
+    Columns = 17
+    Rows = 9
+    scaled_tiles = {}
+    screen = pygame.display.set_mode((Columns * tile_size, Rows * tile_size))
+    clock = pygame.time.Clock()
+    run = True
+    tmx_data = load_pygame("maps/testmap.tmx")
+    player_sprite = pygame.image.load("pixel_art/player.png")
+    ti = tmx_data.get_tile_image_by_gid
+    
+    keys = pygame.key.get_pressed()
+
     while run:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
