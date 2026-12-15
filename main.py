@@ -2,6 +2,7 @@
 import pygame
 import pytmx
 import math
+import multiprocessing 
 from pytmx.util_pygame import load_pygame
 pygame.init()
 tile_size = 80
@@ -209,14 +210,24 @@ floor_rects = [
 
 move_speed = 5
 jump_power = 5
-while run:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            run = False
-    keys = pygame.key.get_pressed()
-    world_offset = get_world_offset(player, screen.get_width(), screen.get_height())
-    screen.fill((0, 0, 0))
-    draw_map(screen, tmx_data, world_offset)
-    player.update()
-    pygame.display.update()
-    clock.tick(60)
+def main():
+    while run:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                run = False
+        keys = pygame.key.get_pressed()
+        world_offset = get_world_offset(player, screen.get_width(), screen.get_height())
+        screen.fill((0, 0, 0))
+        draw_map(screen, tmx_data, world_offset)
+        player.update()
+        pygame.display.update()
+        clock.tick(60)
+if __name__ = "__main__":
+    p1 = multiprocessing.Process(target=main)
+    p2 = multiprocessing.Process(target=face_main)
+    p1.start()
+    p2.start()
+    p1.join()
+    p2.join()
+    print("Done!")
+    
