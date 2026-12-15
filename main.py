@@ -222,7 +222,7 @@ def main():
         player.update()
         pygame.display.update()
         clock.tick(60)
-if __name__ = "__main__":
+if __name__ == "__main__":
     p1 = multiprocessing.Process(target=main)
     p2 = multiprocessing.Process(target=face_main)
     p1.start()
